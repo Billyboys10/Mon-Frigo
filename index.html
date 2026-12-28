@@ -480,7 +480,7 @@ function dessine(){document.body.dataset.ecran=tab;
   {const x=tab==='plus'||tab==='bilan'||tab==='courses';$('#add').hidden=x;$('#add').style.display=x?'none':''}
   $('#scan').style.display=tab==='stock'?'':'none';
   $('#add').textContent=tab==='plats'?'Ajouter ma recette':'Ajouter';$('#add').dataset.do=tab==='plats'?'addrec':'add';
-  $('#app').innerHTML=(panne?'<div class="box">Impossible d’enregistrer ici. Ouvre l’appli depuis l’écran d’accueil de l’iPhone.</div>':'')+({stock:vStock,courses:vCourses,plats:vPlats,bilan:vBilan,plus:vPlus})[tab]();
+  $('#app').innerHTML=(panne?'<div class="box">Impossible d’enregistrer ici. Ouvre l’appli depuis son icône, sur l’écran d’accueil.</div>':'')+({stock:vStock,courses:vCourses,plats:vPlats,bilan:vBilan,plus:vPlus})[tab]();
 }
 const installe=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 function vStock(){
@@ -490,6 +490,7 @@ function vStock(){
   const v=db.items.filter(i=>{const n=reste(i);return !gele(i)&&n!==null&&n>=0&&n<=3}).length;
   let h=`<div class="titre"><h1>${esc(nomFrigo())}</h1><button class="stylo" data-do="nommer" aria-label="Changer le nom"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5"/></svg></button></div><p class="soft">${db.items.length?(v?v+(v>1?' produits':' produit')+' à manger d’ici 3 jours':'Rien d’urgent dans les 3 jours'):'Note tes courses, je les range par date.'}</p>`;
   if(!installe()&&/iPhone|iPad/.test(navigator.userAgent))h+=`<div class="box"><b>Installe l’appli avant de la remplir</b><br>Dans Safari : Partager, puis « Sur l’écran d’accueil ». Ouvre-la ensuite depuis son icône, sinon tes produits ne suivront pas.</div>`;
+  else if(!installe()&&/Android/.test(navigator.userAgent))h+=`<div class="box"><b>Installe l’appli sur ton téléphone</b><br>Dans Chrome : le menu ⋮ en haut à droite, puis « Ajouter à l’écran d’accueil » ou « Installer l’application ». Ouvre-la ensuite depuis son icône.</div>`;
   if(!db.items.length)return h+`<div class="box"><p>Ton frigo est vide pour l’instant.</p><button class="btn" data-do="scan">Scanner un premier produit</button><button class="btn alt" data-do="add" style="margin:0">Le noter à la main</button></div>`;
   h+='<div class="chips">'+[['','Tout'],...Object.entries(LIEUX)].map(([k,n])=>`<button class="chip" data-lieu="${k}" aria-pressed="${lieu===k}">${n}</button>`).join('')+'</div>';
   if(types.length>1)h+='<div class="chips defile" role="group" aria-label="Type de produit">'+types.map(t=>`<button class="chip" data-genre="${t}" aria-pressed="${genre===t}">${TYPES[t]}</button>`).join('')+'</div>';
@@ -616,7 +617,7 @@ function vPlus(){return`<h1>Réglages</h1>
 <button class="btn alt" data-do="reics" style="margin:0">Tout recréer</button></div>
 <div class="box"><h2>Toujours à la maison</h2><p class="soft small">Ce que tu as en permanence. Les plats ne les compteront pas comme manquants.</p><div class="chips" style="margin:0">${BASES.map(b=>`<button class="chip" data-base="${esc(b)}" aria-pressed="${db.bases.includes(b)}">${b}</button>`).join('')}</div></div>
 ${vPartage()}
-<div class="box"><h2>Sauvegarde</h2><p class="soft small">${partage?'Tes données sont sur cet appareil, et tes produits aussi sur les autres appareils reliés.':'Tes données sont seulement sur ce téléphone.'} Garde une copie avant de changer d’iPhone ou de supprimer l’appli.</p><button class="btn" data-do="export">Sauvegarder mes données</button><button class="btn alt" data-do="import" style="margin:0">Restaurer une sauvegarde</button></div>
+<div class="box"><h2>Sauvegarde</h2><p class="soft small">${partage?'Tes données sont sur cet appareil, et tes produits aussi sur les autres appareils reliés.':'Tes données sont seulement sur ce téléphone.'} Garde une copie avant de changer de téléphone ou de supprimer l’appli.</p><button class="btn" data-do="export">Sauvegarder mes données</button><button class="btn alt" data-do="import" style="margin:0">Restaurer une sauvegarde</button></div>
 <div class="box"><h2>Recettes et licences</h2><p class="small">Une partie des recettes vient de ${lien('https://www.metro.fr/inspiration/recette-chef','METRO France')} (licence ${lien('https://creativecommons.org/licenses/by/4.0/deed.fr','CC BY 4.0')}) et du ${lien('https://fr.wikibooks.org/wiki/Livre_de_cuisine','Livre de cuisine de Wikibooks')} (licence ${lien('https://creativecommons.org/licenses/by-sa/4.0/deed.fr','CC BY-SA 4.0')}).</p><p class="soft small" style="margin:0">Leurs textes ont été modifiés pour l’appli. Chaque recette garde le lien vers sa page d’origine.</p></div>
 <div class="box"><h2>Les deux sortes de dates</h2><p class="small"><b>« À consommer jusqu’au »</b> (viande, poisson, plats frais) : une fois la date passée, on ne mange plus.</p><p class="small" style="margin:0"><b>« À consommer de préférence avant »</b> (pâtes, conserves, biscuits) : encore mangeable après si l’emballage est intact, le goût peut juste baisser.</p></div>`}
 
@@ -895,8 +896,8 @@ async function brancher(){debrancher();const p=partage;codePret='';if(!p)return;
 function etatPartage(){const n=aEnvoyer().length;
   return refus?'Le service refuse l’accès. Vérifie ses règles de sécurité.':recu&&!n?'À jour.':recu?'Envoi en cours…':'Pas de connexion pour l’instant. Tout marche quand même'+(n?`, ${n>1?n+' changements partiront':'1 changement partira'} dès le retour du réseau.`:'.')}
 function etat(){const e=$('#etat');if(e&&partage)e.textContent=etatPartage()}
-const vPartage=()=>`<div class="box"><h2>Frigo partagé</h2>`+(partage?`<p class="small" id="etat" role="status">${etatPartage()}</p><p class="soft small">Tous les appareils reliés montrent le même nom, les mêmes produits, le même menu, la même liste de courses et les mêmes recettes préférées. Pour un nouvel iPhone ou l’ordinateur, colle ce code au même endroit. Donne le code seulement à la personne avec qui tu partages, il permet de tout lire et modifier.</p><button class="btn" data-do="code">Envoyer le code</button><button class="btn alt" data-do="stop" style="margin:0">Arrêter le partage ici</button>`
-  :`<p class="soft small">Pour voir le même frigo sur plusieurs appareils. Colle le code donné par un appareil déjà relié. Si c’est le premier, colle l’adresse de ta base en ligne.</p><form id="fp"><label>Code reçu ou adresse<input name="code" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><button class="btn" style="margin:0">Activer le partage</button></form>`)+'</div>';
+const vPartage=()=>`<div class="box"><h2>Frigo partagé</h2>`+(partage?`<p class="small" id="etat" role="status">${etatPartage()}</p><p class="soft small">Tous les appareils reliés montrent le même nom, les mêmes produits, le même menu, la même liste de courses et les mêmes recettes préférées. Pour relier un autre téléphone de ton foyer ou l’ordinateur, colle ce code au même endroit. Donne-le seulement aux personnes de ton foyer, il permet de tout lire et modifier.</p><button class="btn" data-do="code">Envoyer le code de mon frigo</button><button class="btn alt" data-do="foyer">Donner un frigo à un autre foyer</button><button class="btn alt" data-do="stop" style="margin:0">Arrêter le partage ici</button>`
+  :`<p class="soft small">Pour voir le même frigo sur plusieurs appareils. Colle le code qu’on t’a envoyé. Si tu n’en as pas, l’appli marche très bien sans. Pour créer le tout premier frigo, colle l’adresse de ta base en ligne.</p><form id="fp"><label>Code reçu ou adresse<input name="code" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><button class="btn" style="margin:0">Activer le partage</button></form>`)+'</div>';
 const controle=async u=>new Uint8Array(await crypto.subtle.digest('SHA-256',u)).slice(0,4);
 async function ecrireCode(p){const u=new Uint8Array([...deb64(p.secret),...octets(p.hote)]);
   return'FRIGO'+[...await controle(u),...u].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -917,7 +918,12 @@ async function relier(t){t=t.replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'');
     if(!v)return toast('Aucun frigo trouvé avec ce code. Demande un nouvel envoi et copie-le en entier.')}
   partage={hote,secret:c?c.secret:b64(crypto.getRandomValues(new Uint8Array(32))),s:{}};refus=false;suivre();render();brancher();
   toast(c?'Partage activé':'Partage activé. Envoie maintenant le code.')}
-async function donnerCode(){const text=codePret||await ecrireCode(partage);
+async function donnerCode(){envoieCode(codePret||await ecrireCode(partage))}
+// Autre foyer : même base, mais une clé neuve, donc un autre frigo. Rien ne change sur ce téléphone.
+let codeFoyer='';
+async function nouveauFoyer(){codeFoyer=await ecrireCode({hote:partage.hote,secret:b64(crypto.getRandomValues(new Uint8Array(32)))});
+  sheet(tete('Un frigo pour un autre foyer')+'<p>Ce code ouvre un nouveau frigo, vide et séparé du tien. Ce foyer ne verra pas ton frigo, et le sien n’apparaîtra pas ici.</p><p class="soft small">Envoie-le à un seul foyer. Chacun de ses téléphones colle ce même code dans Réglages, Frigo partagé. Pour un autre foyer, ferme cette fiche et recommence : le code sera différent.</p><button class="btn" data-do="codefoyer">Envoyer ce code</button>')}
+async function envoieCode(text){
   if(navigator.share)try{return await navigator.share({text})}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);toast('Code copié')}catch{sheet(tete('Code de partage')+`<p style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${esc(text)}</p>`)}}
 function arreter(){const p=partage;debrancher();partage=null;garder();render();toast('Partage arrêté, tes produits restent ici',()=>{partage=p;suivre();render();brancher()})}
@@ -980,7 +986,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     case'icsok':for(const [,s] of attente)for(const i of db.items)if(signe(i)===s)i.rappel=s;attente=[];dlg.close();save();toast('Rappels notés');break;
     case'export':if(await donner('sauvegarde-frigo-'+dans(0)+'.json','application/json',JSON.stringify(db)))toast('Sauvegarde prête');break;
     case'import':$('#file').click();break;
-    case'code':donnerCode();break;case'stop':arreter()}});
+    case'code':donnerCode();break;case'foyer':nouveauFoyer();break;case'codefoyer':envoieCode(codeFoyer);break;case'stop':arreter()}});
 document.addEventListener('change',e=>{const s=e.target.dataset.set;if(s&&e.target.value){db[s]=s==='avant'?+e.target.value:e.target.value;save()}});
 const lireFiche=f=>{const v=n=>f.elements[n].value.trim();return{nom:v('nom'),date:v('date'),qte:v('qte'),type:pick.type,lieu:pick.lieu,gel:pick.lieu==='congelo'&&pick.froid==='maison'?v('gel')||dans(0):'',mois:nbMois(v('mois'))}};
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim();if(f.id==='fo')return noteOuvert(lireOuvert(f));if(f.id==='fc'){noter([v('nom')]);return $('#fc input').focus()}if(f.id==='fp')return activer(v('code'));if(f.id==='fl')return poseLot();if(f.id==='fd'){const l=lotDicte(v('nom'));return l.length?ajouteLot(l):toast('Je n’ai trouvé aucun produit dans ce texte')}if(f.id==='fm')return ajoutMenage(f);if(f.id==='fn')return nommer(v('nom'));if(!v('nom'))return;
