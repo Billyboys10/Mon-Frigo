@@ -1,0 +1,5 @@
+Lecteur de photos de Mon Frigo : composants libres et gratuits, copiés ici pour marcher sans internet.
+- ort.js, ort.wasm.gz : ONNX Runtime Web 1.18.0, Microsoft, licence MIT.
+- zxing.js, zxing.wasm.gz : zxing-wasm 3.1.9, licence MIT ; zxing-cpp, licence Apache 2.0.
+- reperer.onnx.gz (PP-OCRv4 det), lire.onnx.gz (en PP-OCRv4 rec) : PaddleOCR, PaddlePaddle, licence Apache 2.0. Poids réduits en 8 bits pour prendre moins de place.
+Texte des licences : https://opensource.org/license/mit et https://www.apache.org/licenses/LICENSE-2.0
