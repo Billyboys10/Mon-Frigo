@@ -823,13 +823,16 @@ function retire(id,sort,apres){ // sort : 'mange', 'jete' ou '' (erreur de saisi
 
 // Frigo partagé : chaque téléphone garde tout son inventaire, le service en ligne n'en reçoit qu'une copie chiffrée.
 // partage = {hote, secret, s:{id:{h:contenu connu, m:date de modif, d:1 à envoyer, x:1 supprimé}}}
-const OUBLI=60*864e5,HOTE=/^[a-z0-9-]+\.(?:firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/,CODE=/^MONFRIGO:([a-z0-9.-]+):([\w-]{43})$/;
+const OUBLI=60*864e5,HOTE=/^[a-z0-9-]+\.(?:firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/;
+// Code de partage : FRIGO + contrôle, clé et adresse en hexadécimal. Ni « : » ni « . », sinon iOS le prend pour un lien et l'abîme.
+// ANCIEN : premier format, toujours accepté ; iOS met son début en minuscules à la copie.
+const CODE=/^FRIGO((?:[0-9a-f]{2}){40,200})$/i,ANCIEN=/^MONFRIGO:\/*([a-z0-9.-]+):([\w-]{43})$/i;
 let partage=null;try{partage=JSON.parse(localStorage.getItem('monfrigo-partage'))}catch{}
 if(partage&&!(HOTE.test(partage.hote)&&/^[\w-]{43}$/.test(partage.secret)&&partage.s))partage=null;
 if(partage&&!intact)partage.s={}; // inventaire local perdu : tout reprendre en ligne, sans rien effacer chez l'autre
 // Une mise à jour de l'appli peut ajouter un champ : ce n'est pas une modification à envoyer
 function relire(){if(partage)for(const k in partage.s){const i=cherche(k);if(i&&!partage.s[k].x)partage.s[k].h=contenu(i)}}
-let flux=null,recu=false,acces=null,essai,envoi=false,refus=false;
+let flux=null,recu=false,acces=null,codePret='',essai,envoi=false,refus=false;
 const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const deb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const octets=s=>new TextEncoder().encode(s);
@@ -873,7 +876,8 @@ async function recevoir(a,donnees,p){const lus=[];
   if(Object.keys(vieux).length)fetch(a.url+'?print=silent',{method:'PATCH',body:JSON.stringify(vieux)}).catch(()=>{})}
 const plusTard=()=>{clearTimeout(essai);essai=setTimeout(()=>{if(!document.hidden)brancher()},20000)};
 function debrancher(){clearTimeout(essai);flux?.close();flux=null;recu=false}
-async function brancher(){debrancher();const p=partage;if(!p)return;refus=false;etat();
+async function brancher(){debrancher();const p=partage;codePret='';if(!p)return;ecrireCode(p).then(c=>{if(p===partage)codePret=c}); // prêt d'avance : iOS n'ouvre le partage que juste après l'appui
+  refus=false;etat();
   let a;try{a=await ouvreAcces(p)}catch{return}
   if(p!==partage||flux)return;acces=a;const f=flux=new EventSource(a.url);let file=Promise.resolve();
   const lire=e=>{file=file.then(async()=>{if(f!==flux)return;const {path,data}=JSON.parse(e.data),id=path.slice(1);
@@ -887,11 +891,27 @@ function etatPartage(){const n=aEnvoyer().length;
 function etat(){const e=$('#etat');if(e&&partage)e.textContent=etatPartage()}
 const vPartage=()=>`<div class="box"><h2>Frigo partagé</h2>`+(partage?`<p class="small" id="etat" role="status">${etatPartage()}</p><p class="soft small">Tous les appareils reliés montrent les mêmes produits, le même menu, la même liste de courses et les mêmes recettes préférées. Pour un nouvel iPhone ou l’ordinateur, colle ce code au même endroit. Donne le code seulement à la personne avec qui tu partages, il permet de tout lire et modifier.</p><button class="btn" data-do="code">Envoyer le code</button><button class="btn alt" data-do="stop" style="margin:0">Arrêter le partage ici</button>`
   :`<p class="soft small">Pour voir le même frigo sur plusieurs appareils. Colle le code donné par un appareil déjà relié. Si c’est le premier, colle l’adresse de ta base en ligne.</p><form id="fp"><label>Code reçu ou adresse<input name="code" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><button class="btn" style="margin:0">Activer le partage</button></form>`)+'</div>';
-function activer(t){t=t.replace(/\s+/g,'');const c=t.match(CODE),hote=c?c[1]:t.replace(/^https:\/\//i,'').replace(/\/.*$/,'').toLowerCase();
+const controle=async u=>new Uint8Array(await crypto.subtle.digest('SHA-256',u)).slice(0,4);
+async function ecrireCode(p){const u=new Uint8Array([...deb64(p.secret),...octets(p.hote)]);
+  return'FRIGO'+[...await controle(u),...u].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function lireCode(t){let m=t.match(CODE);
+  if(m){const o=Uint8Array.from(m[1].match(/../g),x=>parseInt(x,16)),u=o.slice(4);
+    return String(await controle(u))===String(o.slice(0,4))?{hote:new TextDecoder().decode(u.slice(32)),secret:b64(u.slice(0,32))}:null}
+  m=t.match(ANCIEN);return m&&b64(deb64(m[2]))===m[2]?{hote:m[1].toLowerCase(),secret:m[2],ancien:1}:null}
+let activation=false;
+async function activer(t){if(activation)return;activation=true;try{await relier(t)}finally{activation=false}}
+async function relier(t){t=t.replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'');
+  const adresse=t.replace(/^https:\/\//i,'').replace(/\/.*$/,'').toLowerCase(),code=!HOTE.test(adresse)&&/^(?:MON)?FRIGO/i.test(t),c=code?await lireCode(t):null;
+  if(code&&!(c&&HOTE.test(c.hote)))return toast('Ce code est incomplet ou abîmé. Demande un nouvel envoi et copie-le en entier.');
+  const hote=c?c.hote:adresse;
   if(!HOTE.test(hote))return toast('Ce code ou cette adresse n’est pas valable');
-  partage={hote,secret:c?c[2]:b64(crypto.getRandomValues(new Uint8Array(32))),s:{}};refus=false;suivre();render();brancher();
+  // L'ancien code n'a pas de contrôle : une clé abîmée ouvrirait un autre frigo, vide
+  if(c?.ancien){let r,v;try{r=await fetch((await ouvreAcces(c)).url+'?shallow=true',{signal:AbortSignal.timeout(15000)});v=await r.json()}catch{return toast('Pas de connexion pour vérifier ce code. Réessaie avec du réseau.')}
+    if(!r.ok)return toast('Le service refuse l’accès pour l’instant. Réessaie plus tard.');
+    if(!v)return toast('Aucun frigo trouvé avec ce code. Demande un nouvel envoi et copie-le en entier.')}
+  partage={hote,secret:c?c.secret:b64(crypto.getRandomValues(new Uint8Array(32))),s:{}};refus=false;suivre();render();brancher();
   toast(c?'Partage activé':'Partage activé. Envoie maintenant le code.')}
-async function donnerCode(){const text=`MONFRIGO:${partage.hote}:${partage.secret}`;
+async function donnerCode(){const text=codePret||await ecrireCode(partage);
   if(navigator.share)try{return await navigator.share({text})}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);toast('Code copié')}catch{sheet(tete('Code de partage')+`<p style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${esc(text)}</p>`)}}
 function arreter(){const p=partage;debrancher();partage=null;garder();render();toast('Partage arrêté, tes produits restent ici',()=>{partage=p;suivre();render();brancher()})}
