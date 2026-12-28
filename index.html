@@ -26,6 +26,8 @@ button:active:enabled{transform:scale(.96)}
 :focus-visible{outline:3px solid var(--vif);outline-offset:2px}
 main{max-width:640px;margin:auto;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 160px)}
 h1{font-size:34px;font-weight:700;line-height:1.1;margin:0 0 4px}
+.titre{display:flex;align-items:center;gap:2px;margin:0 0 4px}.titre h1{margin:0;min-width:0;overflow-wrap:anywhere}
+.stylo{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-4px 0;padding:0;border:0;background:none;color:var(--soft)}.stylo:active{color:var(--main)}.stylo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h2{font-size:18px;font-weight:600;margin:26px 0 6px;display:flex;justify-content:space-between}
 h2 span{color:var(--soft);font-weight:400}
 b{font-weight:600}
@@ -376,7 +378,7 @@ function choisirPlat(s){
   const f=()=>{const m=norm($('#cherchesoir').value).split(' '),l=reste.filter(r=>m.every(x=>(' '+norm(r.nom)).includes(' '+x)));$('#soir').innerHTML=(l.length?lignes(l.slice(0,60)):'<p class="soft">Aucun plat de ce nom.</p>')+(l.length>60?`<p class="soft small">${l.length-60} autres plats : écris un mot pour les trouver.</p>`:'')};f();$('#cherchesoir').oninput=f}
 function prevoir(s,nom){const avant=db.menu;db.menu=avant.filter(m=>m.id!==s);if(nom)db.menu.push({id:s,nom});dlg.close();save();toast(nom?nom+' : au menu':'Plat retiré du menu',()=>{db.menu=avant;save()})}
 
-const VIDE={pers:2,items:[],bilan:[],menu:[],courses:[],coeurs:[],perso:[],bases:['huile','vinaigre','moutarde','farine','sucre'],avant:2,heure:'18:00'};
+const VIDE={pers:2,items:[],bilan:[],menu:[],courses:[],coeurs:[],titre:[],perso:[],bases:['huile','vinaigre','moutarde','farine','sucre'],avant:2,heure:'18:00'};
 function propre(d){ // données relues ou importées
   const o={...VIDE,...d};o.codes=Object.fromEntries(Object.entries(o.codes&&typeof o.codes==='object'?o.codes:{}).filter(([k,c])=>/^c\d{8,14}$/.test(k)&&c&&c.nom).slice(-500).map(([k,c])=>[k,{nom:String(c.nom).slice(0,80),type:c.type==='ddm'?'ddm':'dlc',lieu:LIEUX[c.lieu]?c.lieu:'frigo'}]));const date=x=>/^\d{4}-\d\d-\d\d$/.test(x)?x:'';
   o.items=(Array.isArray(o.items)?o.items:[]).filter(i=>i&&i.nom).map(i=>({id:ID.test(i.id)?String(i.id):uid(),nom:String(i.nom),qte:String(i.qte||''),date:date(i.date),type:i.type==='ddm'?'ddm':'dlc',lieu:LIEUX[i.lieu]?i.lieu:'frigo',gel:date(i.gel),mois:nbMois(i.mois),rappel:String(i.rappel||''),...(Object.hasOwn(ETAGES,i.etage)&&{etage:i.etage}),...(date(i.ouvert)&&{ouvert:i.ouvert,...(Number.isInteger(+i.jours)&&+i.jours>0&&+i.jours<=400&&{jours:+i.jours})})}));
@@ -386,6 +388,7 @@ function propre(d){ // données relues ou importées
   o.bilan=(Array.isArray(o.bilan)?o.bilan:[]).filter(b=>b&&b.nom&&date(b.le)>=vieux).map(b=>({id:ID.test(b.id)?String(b.id):uid(),nom:String(b.nom),le:b.le,sort:b.sort==='jete'?'jete':'mange'}));
   const vus=new Set;o.courses=(Array.isArray(o.courses)?o.courses:[]).filter(c=>c&&c.nom).map(c=>({id:ID.test(c.id)?String(c.id):idCourse(String(c.nom)),nom:String(c.nom).slice(0,80),...(c.pris&&{pris:true})})).filter(c=>!vus.has(c.id)&&vus.add(c.id));
   const aimes=new Set;o.coeurs=(Array.isArray(o.coeurs)?o.coeurs:[]).filter(c=>c&&ID.test(c.id)&&!aimes.has(c.id)&&aimes.add(c.id)).map(c=>({id:String(c.id)}));
+  o.titre=(Array.isArray(o.titre)?o.titre:[]).filter(t=>t&&t.id==='nom'&&typeof t.nom==='string'&&t.nom.trim()).slice(0,1).map(t=>({id:'nom',nom:t.nom.trim().slice(0,30)})); // nom choisi, vide = Mon frigo
   o.bases=Array.isArray(o.bases)?o.bases.filter(b=>BASES.includes(b)):VIDE.bases;
   o.avant=[1,2,3,5].includes(+o.avant)?+o.avant:2;o.heure=/^\d\d:\d\d$/.test(o.heure)?o.heure:'18:00';return o}
 const MOIS=[1,2,3,5,6,12],nbMois=x=>MOIS.includes(+x)?+x:3;
@@ -485,7 +488,7 @@ function vStock(){
   const l=genre?ici.filter(i=>typeDe(i.nom)===genre):ici,G=[['À jeter',[]],['À manger vite',[]],['À sortir du congélo',[]],['Cette semaine',[]],['Plus tard',[]],['Date conseillée passée',[]],['Sans date',[]]];
   for(const i of l){const n=reste(i);G[jete(i)?0:n===null?6:gele(i)?(n<=7?2:4):n<0?5:n<=3?1:n<=7?3:4][1].push(i)}
   const v=db.items.filter(i=>{const n=reste(i);return !gele(i)&&n!==null&&n>=0&&n<=3}).length;
-  let h=`<h1>Mon frigo</h1><p class="soft">${db.items.length?(v?v+(v>1?' produits':' produit')+' à manger d’ici 3 jours':'Rien d’urgent dans les 3 jours'):'Note tes courses, je les range par date.'}</p>`;
+  let h=`<div class="titre"><h1>${esc(nomFrigo())}</h1><button class="stylo" data-do="nommer" aria-label="Changer le nom"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5"/></svg></button></div><p class="soft">${db.items.length?(v?v+(v>1?' produits':' produit')+' à manger d’ici 3 jours':'Rien d’urgent dans les 3 jours'):'Note tes courses, je les range par date.'}</p>`;
   if(!installe()&&/iPhone|iPad/.test(navigator.userAgent))h+=`<div class="box"><b>Installe l’appli avant de la remplir</b><br>Dans Safari : Partager, puis « Sur l’écran d’accueil ». Ouvre-la ensuite depuis son icône, sinon tes produits ne suivront pas.</div>`;
   if(!db.items.length)return h+`<div class="box"><p>Ton frigo est vide pour l’instant.</p><button class="btn" data-do="scan">Scanner un premier produit</button><button class="btn alt" data-do="add" style="margin:0">Le noter à la main</button></div>`;
   h+='<div class="chips">'+[['','Tout'],...Object.entries(LIEUX)].map(([k,n])=>`<button class="chip" data-lieu="${k}" aria-pressed="${lieu===k}">${n}</button>`).join('')+'</div>';
@@ -703,6 +706,9 @@ function froid(champ){const i=db.items.find(x=>x.id===edit),f=$('#f');if(!f)retu
   if(champ!=='lieu'||!i||!gele(i)||jete(i))return;const sorti=pick.lieu!=='congelo';if(sorti===!$('#degel').hidden)return;
   $('#degel').hidden=!sorti;f.date.value=sorti?dans(3):i.date;pick.type=sorti?'dlc':i.type;
   f.querySelectorAll('[data-pick=type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pick.type))}
+const nomFrigo=()=>db.titre[0]?.nom||'Mon frigo';
+function formNom(){sheet(tete('Nom du frigo')+`<form id="fn"><label>Nom affiché en haut<input name="nom" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="Mon frigo" value="${esc(db.titre[0]?.nom)}"></label><p class="soft small">Laisse vide pour revenir à « Mon frigo ».${partage?' Le nom change sur tous les appareils reliés.':''}</p><button class="btn">Enregistrer</button></form>`)}
+function nommer(nom){const avant=db.titre;dlg.close();if(nom===(avant[0]?.nom||''))return;db.titre=nom?[{id:'nom',nom}]:[];save();toast('Nom changé',()=>{db.titre=avant;save()})}
 function formRec(r){edit=r?.id||null;sheet(tete(edit?'Modifier ma recette':'Ajouter ma recette')+`<form id="fr"><label>Nom du plat<input name="nom" required maxlength="80" value="${esc(r?.nom)}"></label><label>Ingrédients, un par ligne<textarea name="ing" rows="5" required placeholder="200 g de pâtes&#10;2 œufs">${esc(r?.ing.join('\n'))}</textarea></label><label>Étapes, une par ligne<textarea name="et" rows="5">${esc(r?.et.join('\n'))}</textarea></label><label>Quantités prévues pour<select name="pour">${Array.from({length:PERS},(_,i)=>`<option value="${i+1}" ${i+1===(r?.pour||db.pers)?'selected':''}>${personnes(i+1)}</option>`).join('')}</select></label><button class="btn">Enregistrer</button>${edit?'<button type="button" class="btn danger" data-do="supprrec">Supprimer</button>':''}</form>`)}
 // Origine et licence, à garder avec chaque recette de recettes.json
 const lien=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:inherit">${t}</a>`;
@@ -823,18 +829,21 @@ function retire(id,sort,apres){ // sort : 'mange', 'jete' ou '' (erreur de saisi
 
 // Frigo partagé : chaque téléphone garde tout son inventaire, le service en ligne n'en reçoit qu'une copie chiffrée.
 // partage = {hote, secret, s:{id:{h:contenu connu, m:date de modif, d:1 à envoyer, x:1 supprimé}}}
-const OUBLI=60*864e5,HOTE=/^[a-z0-9-]+\.(?:firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/,CODE=/^MONFRIGO:([a-z0-9.-]+):([\w-]{43})$/;
+const OUBLI=60*864e5,HOTE=/^[a-z0-9-]+\.(?:firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/;
+// Code de partage : FRIGO + contrôle, clé et adresse en hexadécimal. Ni « : » ni « . », sinon iOS le prend pour un lien et l'abîme.
+// ANCIEN : premier format, toujours accepté ; iOS met son début en minuscules à la copie.
+const CODE=/^FRIGO((?:[0-9a-f]{2}){40,200})$/i,ANCIEN=/^MONFRIGO:\/*([a-z0-9.-]+):([\w-]{43})$/i;
 let partage=null;try{partage=JSON.parse(localStorage.getItem('monfrigo-partage'))}catch{}
 if(partage&&!(HOTE.test(partage.hote)&&/^[\w-]{43}$/.test(partage.secret)&&partage.s))partage=null;
 if(partage&&!intact)partage.s={}; // inventaire local perdu : tout reprendre en ligne, sans rien effacer chez l'autre
 // Une mise à jour de l'appli peut ajouter un champ : ce n'est pas une modification à envoyer
 function relire(){if(partage)for(const k in partage.s){const i=cherche(k);if(i&&!partage.s[k].x)partage.s[k].h=contenu(i)}}
-let flux=null,recu=false,acces=null,essai,envoi=false,refus=false;
+let flux=null,recu=false,acces=null,codePret='',essai,envoi=false,refus=false;
 const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const deb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const octets=s=>new TextEncoder().encode(s);
 // Listes partagées. La clé en ligne est l'id, avec un préfixe quand la liste n'est pas celle des produits
-const LISTES={items:'',bilan:'b~',menu:'m~',courses:'c~',coeurs:'f~'},listeDe=k=>Object.keys(LISTES).find(l=>LISTES[l]&&k.startsWith(LISTES[l]))||'items',idDe=k=>k.replace(/^[bmcf]~/,'');
+const LISTES={items:'',bilan:'b~',menu:'m~',courses:'c~',coeurs:'f~',titre:'t~'},listeDe=k=>Object.keys(LISTES).find(l=>LISTES[l]&&k.startsWith(LISTES[l]))||'items',idDe=k=>k.replace(/^[bmcft]~/,'');
 const cherche=k=>db[listeDe(k)].find(x=>x.id===idDe(k));
 const contenu=({id,rappel,...i})=>JSON.stringify(Object.entries(i).sort()); // les rappels restent propres à chaque téléphone
 const garder=()=>{try{partage?localStorage.setItem('monfrigo-partage',JSON.stringify(partage)):localStorage.removeItem('monfrigo-partage')}catch{panne=true}};
@@ -873,7 +882,8 @@ async function recevoir(a,donnees,p){const lus=[];
   if(Object.keys(vieux).length)fetch(a.url+'?print=silent',{method:'PATCH',body:JSON.stringify(vieux)}).catch(()=>{})}
 const plusTard=()=>{clearTimeout(essai);essai=setTimeout(()=>{if(!document.hidden)brancher()},20000)};
 function debrancher(){clearTimeout(essai);flux?.close();flux=null;recu=false}
-async function brancher(){debrancher();const p=partage;if(!p)return;refus=false;etat();
+async function brancher(){debrancher();const p=partage;codePret='';if(!p)return;ecrireCode(p).then(c=>{if(p===partage)codePret=c}); // prêt d'avance : iOS n'ouvre le partage que juste après l'appui
+  refus=false;etat();
   let a;try{a=await ouvreAcces(p)}catch{return}
   if(p!==partage||flux)return;acces=a;const f=flux=new EventSource(a.url);let file=Promise.resolve();
   const lire=e=>{file=file.then(async()=>{if(f!==flux)return;const {path,data}=JSON.parse(e.data),id=path.slice(1);
@@ -885,13 +895,29 @@ async function brancher(){debrancher();const p=partage;if(!p)return;refus=false;
 function etatPartage(){const n=aEnvoyer().length;
   return refus?'Le service refuse l’accès. Vérifie ses règles de sécurité.':recu&&!n?'À jour.':recu?'Envoi en cours…':'Pas de connexion pour l’instant. Tout marche quand même'+(n?`, ${n>1?n+' changements partiront':'1 changement partira'} dès le retour du réseau.`:'.')}
 function etat(){const e=$('#etat');if(e&&partage)e.textContent=etatPartage()}
-const vPartage=()=>`<div class="box"><h2>Frigo partagé</h2>`+(partage?`<p class="small" id="etat" role="status">${etatPartage()}</p><p class="soft small">Tous les appareils reliés montrent les mêmes produits, le même menu, la même liste de courses et les mêmes recettes préférées. Pour un nouvel iPhone ou l’ordinateur, colle ce code au même endroit. Donne le code seulement à la personne avec qui tu partages, il permet de tout lire et modifier.</p><button class="btn" data-do="code">Envoyer le code</button><button class="btn alt" data-do="stop" style="margin:0">Arrêter le partage ici</button>`
+const vPartage=()=>`<div class="box"><h2>Frigo partagé</h2>`+(partage?`<p class="small" id="etat" role="status">${etatPartage()}</p><p class="soft small">Tous les appareils reliés montrent le même nom, les mêmes produits, le même menu, la même liste de courses et les mêmes recettes préférées. Pour un nouvel iPhone ou l’ordinateur, colle ce code au même endroit. Donne le code seulement à la personne avec qui tu partages, il permet de tout lire et modifier.</p><button class="btn" data-do="code">Envoyer le code</button><button class="btn alt" data-do="stop" style="margin:0">Arrêter le partage ici</button>`
   :`<p class="soft small">Pour voir le même frigo sur plusieurs appareils. Colle le code donné par un appareil déjà relié. Si c’est le premier, colle l’adresse de ta base en ligne.</p><form id="fp"><label>Code reçu ou adresse<input name="code" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><button class="btn" style="margin:0">Activer le partage</button></form>`)+'</div>';
-function activer(t){t=t.replace(/\s+/g,'');const c=t.match(CODE),hote=c?c[1]:t.replace(/^https:\/\//i,'').replace(/\/.*$/,'').toLowerCase();
+const controle=async u=>new Uint8Array(await crypto.subtle.digest('SHA-256',u)).slice(0,4);
+async function ecrireCode(p){const u=new Uint8Array([...deb64(p.secret),...octets(p.hote)]);
+  return'FRIGO'+[...await controle(u),...u].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function lireCode(t){let m=t.match(CODE);
+  if(m){const o=Uint8Array.from(m[1].match(/../g),x=>parseInt(x,16)),u=o.slice(4);
+    return String(await controle(u))===String(o.slice(0,4))?{hote:new TextDecoder().decode(u.slice(32)),secret:b64(u.slice(0,32))}:null}
+  m=t.match(ANCIEN);return m&&b64(deb64(m[2]))===m[2]?{hote:m[1].toLowerCase(),secret:m[2],ancien:1}:null}
+let activation=false;
+async function activer(t){if(activation)return;activation=true;try{await relier(t)}finally{activation=false}}
+async function relier(t){t=t.replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'');
+  const adresse=t.replace(/^https:\/\//i,'').replace(/\/.*$/,'').toLowerCase(),code=!HOTE.test(adresse)&&/^(?:MON)?FRIGO/i.test(t),c=code?await lireCode(t):null;
+  if(code&&!(c&&HOTE.test(c.hote)))return toast('Ce code est incomplet ou abîmé. Demande un nouvel envoi et copie-le en entier.');
+  const hote=c?c.hote:adresse;
   if(!HOTE.test(hote))return toast('Ce code ou cette adresse n’est pas valable');
-  partage={hote,secret:c?c[2]:b64(crypto.getRandomValues(new Uint8Array(32))),s:{}};refus=false;suivre();render();brancher();
+  // L'ancien code n'a pas de contrôle : une clé abîmée ouvrirait un autre frigo, vide
+  if(c?.ancien){let r,v;try{r=await fetch((await ouvreAcces(c)).url+'?shallow=true',{signal:AbortSignal.timeout(15000)});v=await r.json()}catch{return toast('Pas de connexion pour vérifier ce code. Réessaie avec du réseau.')}
+    if(!r.ok)return toast('Le service refuse l’accès pour l’instant. Réessaie plus tard.');
+    if(!v)return toast('Aucun frigo trouvé avec ce code. Demande un nouvel envoi et copie-le en entier.')}
+  partage={hote,secret:c?c.secret:b64(crypto.getRandomValues(new Uint8Array(32))),s:{}};refus=false;suivre();render();brancher();
   toast(c?'Partage activé':'Partage activé. Envoie maintenant le code.')}
-async function donnerCode(){const text=`MONFRIGO:${partage.hote}:${partage.secret}`;
+async function donnerCode(){const text=codePret||await ecrireCode(partage);
   if(navigator.share)try{return await navigator.share({text})}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);toast('Code copié')}catch{sheet(tete('Code de partage')+`<p style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${esc(text)}</p>`)}}
 function arreter(){const p=partage;debrancher();partage=null;garder();render();toast('Partage arrêté, tes produits restent ici',()=>{partage=p;suivre();render();brancher()})}
@@ -947,7 +973,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else switch(d.do){
     case'add':pick={};form();break;case'scan':lot=[];camera();break;case'ticket':lot=[];camera(true);break;case'ticketplus':camera(true);break;case'dicter':dicter();break;case'dicterplus':dicter(true);break;case'lot':vLot();break;case'double':duplique();break;case'ouvrir':{const f=$('#f'),i=db.items.find(x=>x.id===edit);if(!i||!f.reportValidity())break;poseFiche(i,lireFiche(f));save();i.lieu==='congelo'?toast('Sors-le d’abord du congélateur'):vOuvrir(i);break}case'deuxjours':$('#fo').jours.value=2;finOuvert();break;case'referme':noteOuvert();break;case'photo':photo();break;case'phototheque':$('#file2').click();break;case'camok':camFin();break;
     case'menucourses':noter(aNoter());break;case'ranger':rangeCourses();break;case'videpris':enleve(c=>c.pris,'Produits pris retirés');break;
-    case'addrec':formRec();break;case'close':dlg.close();break;
+    case'addrec':formRec();break;case'nommer':formNom();break;case'close':dlg.close();break;
     case'suppr':case'jeter':{const t=retire(edit,d.do==='jeter'?'jete':'');dlg.close();document.body.append(T);t?.();break}
     case'supprrec':{const r=db.perso.find(x=>x.id===edit);db.perso=db.perso.filter(x=>x!==r);dlg.close();save();toast('Recette supprimée',()=>{db.perso.push(r);save()});break}
     case'ics':rappels();break;case'reics':rappels(true);break;
@@ -957,7 +983,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     case'code':donnerCode();break;case'stop':arreter()}});
 document.addEventListener('change',e=>{const s=e.target.dataset.set;if(s&&e.target.value){db[s]=s==='avant'?+e.target.value:e.target.value;save()}});
 const lireFiche=f=>{const v=n=>f.elements[n].value.trim();return{nom:v('nom'),date:v('date'),qte:v('qte'),type:pick.type,lieu:pick.lieu,gel:pick.lieu==='congelo'&&pick.froid==='maison'?v('gel')||dans(0):'',mois:nbMois(v('mois'))}};
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim();if(f.id==='fo')return noteOuvert(lireOuvert(f));if(f.id==='fc'){noter([v('nom')]);return $('#fc input').focus()}if(f.id==='fp')return activer(v('code'));if(f.id==='fl')return poseLot();if(f.id==='fd'){const l=lotDicte(v('nom'));return l.length?ajouteLot(l):toast('Je n’ai trouvé aucun produit dans ce texte')}if(f.id==='fm')return ajoutMenage(f);if(!v('nom'))return;
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim();if(f.id==='fo')return noteOuvert(lireOuvert(f));if(f.id==='fc'){noter([v('nom')]);return $('#fc input').focus()}if(f.id==='fp')return activer(v('code'));if(f.id==='fl')return poseLot();if(f.id==='fd'){const l=lotDicte(v('nom'));return l.length?ajouteLot(l):toast('Je n’ai trouvé aucun produit dans ce texte')}if(f.id==='fm')return ajoutMenage(f);if(f.id==='fn')return nommer(v('nom'));if(!v('nom'))return;
   if(f.id==='f'){const o=lireFiche(f);
     const i=edit&&db.items.find(i=>i.id===edit);if(i)poseFiche(i,o);else db.items.push({id:edit||uid(),rappel:'',...o});if(!edit&&scan?.code){delete db.codes[scan.code];db.codes[scan.code]={nom:o.nom,type:o.type,lieu:o.lieu}}save(); // l'autre personne a pu l'enlever entre-temps
    
