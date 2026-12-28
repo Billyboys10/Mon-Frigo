@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon Frigo</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon Frigo">
+<meta name="theme-color" content="#e8eff2" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0f1a20" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#e8eff2;--card:#fff;--ink:#12303d;--soft:#51697a;--line:#d0dce1;--main:#0d5c75;--onmain:#fff;--red:#b8321f;--redbg:#fbe3dd;--amb:#8a5300;--ambbg:#fdeccb;--ok:#23694a;--okbg:#dcf0e4;--nobg:#e6ecef}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#1a2931;--ink:#e9f2f5;--soft:#a0b5bf;--line:#2d414b;--main:#7cc7de;--onmain:#08222c;--red:#ff9d8a;--redbg:#4a211a;--amb:#ffcb70;--ambbg:#443112;--ok:#8fd9b2;--okbg:#183b2a;--nobg:#263840}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+main{max-width:640px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 160px)}
+h1{font-size:32px;line-height:1.1;margin:0 0 4px;letter-spacing:-.5px}
+h2{font-size:17px;margin:26px 4px 8px;display:flex;justify-content:space-between}
+h2 span{color:var(--soft);font-weight:500}
+p{margin:0 0 12px}.soft{color:var(--soft)}.small{font-size:14px}
+.group{background:var(--card);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row>.open{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 0 10px 10px;min-height:66px}
+.days{flex:none;width:56px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:16px;background:var(--nobg);color:var(--soft);font-variant-numeric:tabular-nums}
+.days.red{background:var(--redbg);color:var(--red)}.days.amb{background:var(--ambbg);color:var(--amb)}.days.ok{background:var(--okbg);color:var(--ok)}
+.txt{min-width:0;flex:1}.txt b{display:block;font-weight:600;overflow-wrap:anywhere}.txt small{color:var(--soft);font-size:14px}
+.fini{color:var(--main);font-weight:600;padding:0 16px;min-height:48px}
+.btn{display:block;width:100%;min-height:50px;border-radius:14px;padding:12px 16px;font-weight:600;background:var(--main);color:var(--onmain);margin:0 0 10px;text-align:center;text-decoration:none}
+.btn.alt{background:var(--nobg);color:var(--ink)}.btn.danger{background:var(--redbg);color:var(--red)}
+main>.btn.alt,.sheet .btn.alt{background:var(--card);border:1px solid var(--line)}.btn:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:44px;padding:8px 15px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.chip[aria-pressed=true]{background:var(--main);color:var(--onmain);border-color:var(--main)}
+.box{background:var(--card);border-radius:18px;padding:16px;margin:0 0 14px}
+.box h2{margin:0 0 6px}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;max-width:210px;min-height:58px;color:var(--soft);font-weight:600}
+nav button[aria-current=page]{color:var(--main);box-shadow:inset 0 3px var(--main)}
+#add{position:fixed;right:max(16px,calc(50% - 304px));bottom:calc(env(safe-area-inset-bottom) + 74px);width:auto;border-radius:28px;min-height:56px;padding:0 24px;margin:0;z-index:2;box-shadow:0 4px 14px #0005}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:100%;max-width:640px;max-height:92dvh;margin:auto auto 0;border-radius:24px 24px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0008}
+.sheet{padding:18px 18px calc(env(safe-area-inset-bottom) + 18px)}
+.top{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px}.top h2{font-size:23px;line-height:1.2;margin:8px 0 0}
+.close{min-height:44px;padding:0 6px;color:var(--main);font-weight:600}
+label,.lab{display:block;font-weight:600;margin:0 0 14px}
+label input,label textarea,label select{display:block;width:100%;min-width:0;margin-top:5px;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:11px 13px;font-size:17px;font-weight:400;-webkit-appearance:none;appearance:none;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.lab .chips{margin:6px 0 0;font-weight:400}
+.sheet li{margin-bottom:8px}ol{padding-left:22px}
+.tag{font-size:14px;font-weight:600;color:var(--ok)}.tag.miss{color:var(--amb)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 142px);max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:52px;z-index:5}
+#toast[hidden]{display:none}#toast button{font-weight:700;min-height:44px;padding:0 12px;text-decoration:underline}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<button class="btn" id="add" data-do="add">Ajouter</button>
+<nav aria-label="Navigation"><button data-tab="stock">Mon frigo</button><button data-tab="plats">Plats</button><button data-tab="plus">Réglages</button></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+// Ingrédients reconnus : clé = autres noms acceptés (pluriels gérés tout seuls)
+const DICO = `poulet=aiguillette de poulet,escalope de volaille;dinde;porc=cote de porc,echine,filet mignon;lardons=lardon,allumette,poitrine fumee;jambon;saucisse=chipolata,merguez,knacki;steak haché=viande hachee,boeuf hache,steak;boeuf=bourguignon;thon;saumon;saumon fumé;poisson=cabillaud,colin,merlu,lieu;crevettes=crevette;oeuf;lait;crème=creme fraiche,creme liquide,creme epaisse;beurre;yaourt=yaourt nature,yaourt grec,fromage blanc,skyr;fromage=gruyere,emmental,comte,cheddar,raclette,cantal;mozzarella;feta;chèvre=buche de chevre,fromage de chevre;parmesan;fromage frais=st moret,saint moret,philadelphia,boursin;reblochon;camembert;tomate;tomates cerises=tomate cerise;sauce tomate=coulis de tomate,puree de tomate,tomates pelees,tomates concassees;courgette;aubergine;poivron;carotte;pomme de terre=patate;patate douce;poireau;oignon=echalote;ail;champignon;épinards=epinard;brocoli;chou-fleur=chou fleur;concombre;salade=laitue,batavia,mache,roquette;avocat;haricots verts=haricot vert;petits pois=petit pois;maïs=mais;haricots rouges=haricot rouge;pois chiches=pois chiche;lentilles=lentille;courge=potiron,potimarron,butternut;endive;citron;pomme;banane;poire;fraise;pain=baguette;pain de mie;tortillas=tortilla,wrap,galette de ble;pâte feuilletée=pate feuilletee,pate brisee;pâte à pizza=pate a pizza;pâtes=pate,spaghetti,coquillette,penne,macaroni,tagliatelle,nouille;riz;semoule=couscous;gnocchi;farine;sucre;huile;vinaigre;moutarde;miel;chocolat;levure;lait de coco;curry;sauce soja;bouillon;flocons d'avoine=flocon d avoine`;
+// Produits qui contiennent un nom d'ingrédient sans en être un
+const IGNORE = ['pizza','quiche','lasagne','sandwich','jus de','jus d','compote','creme dessert','chips','beurre de cacahuete','steak vegetal','pate a tartiner','pate a modeler','creme solaire','soupe','gateau','pain au chocolat','lait vegetal','nugget','pate de campagne','pate de foie','pate de tete','pate en croute'];
+const BASES = ['huile','vinaigre','moutarde','farine','sucre','beurre','ail','oignon','pâtes','riz','semoule','bouillon','curry','sauce soja','miel','levure','lait','oeuf'];
+// Nom ; minutes ; clé[/autre clé]=quantité, ... ; étape | étape   (pour 2 personnes)
+const RECETTES = `Omelette au fromage;10;oeuf=4 œufs,fromage/chèvre/feta=50 g de fromage;Bats les œufs avec sel et poivre.|Verse dans une poêle chaude huilée.|Ajoute le fromage, laisse prendre et replie.
+Omelette aux champignons;15;oeuf=4 œufs,champignon=200 g de champignons;Fais dorer les champignons émincés à la poêle.|Verse les œufs battus, sel, poivre.|Laisse prendre à feu moyen et replie.
+Omelette pommes de terre;30;oeuf=4 œufs,pomme de terre=3 pommes de terre,oignon=1 oignon,huile=2 c. à soupe d'huile;Coupe les pommes de terre en fines tranches et l'oignon en lamelles.|Fais-les cuire 20 min à la poêle à feu moyen, jusqu'à ce qu'elles soient tendres.|Verse les œufs battus et laisse bien prendre des deux côtés.
+Croque-monsieur;15;pain de mie=4 tranches de pain de mie,jambon=2 tranches de jambon,fromage=80 g de fromage;Garnis le pain de jambon et de fromage, referme.|Parsème un peu de fromage dessus.|10 min au four à 200 °C, ou à la poêle.
+Pâtes carbonara à la crème;20;pâtes=200 g de pâtes,lardons=150 g de lardons,crème=15 cl de crème,fromage/parmesan=50 g de fromage;Fais cuire les pâtes.|Fais dorer les lardons, ajoute la crème et poivre.|Mélange avec les pâtes et le fromage.
+Pâtes bolognaise;30;pâtes=200 g de pâtes,steak haché=250 g de viande hachée,sauce tomate=300 g de sauce tomate,oignon=1 oignon;Fais revenir l'oignon, ajoute la viande et cuis-la complètement.|Ajoute la sauce tomate et laisse mijoter 15 min.|Sers sur les pâtes cuites.
+Pâtes au thon et à la tomate;15;pâtes=200 g de pâtes,thon=1 boîte de thon,sauce tomate=250 g de sauce tomate;Fais cuire les pâtes.|Réchauffe la sauce tomate avec le thon égoutté.|Mélange et poivre.
+Pâtes au saumon;20;pâtes=200 g de pâtes,saumon/saumon fumé=150 g de saumon,crème=15 cl de crème;Fais cuire les pâtes.|Cuis le saumon en dés à la poêle, ajoute la crème.|Mélange avec les pâtes, poivre.
+Pâtes courgette et chèvre;20;pâtes=200 g de pâtes,courgette=1 courgette,chèvre=80 g de chèvre;Fais cuire les pâtes.|Fais dorer la courgette en dés 10 min.|Mélange tout avec le chèvre pour qu'il fonde.
+Gratin de pâtes au jambon;35;pâtes=200 g de pâtes,jambon=2 tranches de jambon,crème=20 cl de crème,fromage=80 g de fromage râpé;Fais cuire les pâtes un peu fermes.|Mélange avec le jambon coupé et la crème.|Couvre de fromage, 15 min au four à 200 °C.
+Pâtes épinards et fromage frais;15;pâtes=200 g de pâtes,épinards=200 g d'épinards,fromage frais=100 g de fromage frais;Fais cuire les pâtes et garde un peu d'eau.|Fais tomber les épinards à la poêle.|Ajoute le fromage frais, un peu d'eau de cuisson et les pâtes.
+Poulet à la crème et champignons;25;poulet/dinde=2 escalopes,champignon=200 g de champignons,crème=20 cl de crème;Fais dorer la viande en morceaux, puis réserve.|Fais revenir les champignons.|Remets la viande, ajoute la crème et mijote 8 min : elle ne doit plus être rose au centre.
+Poulet curry coco;30;poulet/dinde=2 escalopes,lait de coco=20 cl de lait de coco,curry=1 c. à soupe de curry,riz=150 g de riz;Fais dorer la viande en dés avec le curry.|Ajoute le lait de coco et mijote 12 min, jusqu'à cuisson complète.|Sers avec le riz.
+Poulet rôti aux légumes;45;poulet=2 cuisses ou escalopes,pomme de terre=4 pommes de terre,carotte=2 carottes,huile=2 c. à soupe d'huile;Coupe les légumes en petits morceaux, huile et sale.|Mets-les au four 15 min à 200 °C.|Ajoute le poulet : 25 min de plus pour des escalopes, 40 min pour des cuisses. Le jus doit être clair.
+Fajitas au poulet;25;poulet=2 escalopes,poivron=1 poivron,oignon=1 oignon,tortillas=4 tortillas;Fais dorer le poulet en lanières jusqu'à cuisson complète.|Ajoute le poivron et l'oignon émincés, 8 min.|Garnis les tortillas chaudes.
+Poulet miel et soja;20;poulet/dinde=2 escalopes,miel=1 c. à soupe de miel,sauce soja=3 c. à soupe de sauce soja,riz=150 g de riz;Fais cuire le riz.|Fais dorer la viande en dés jusqu'à cuisson complète.|Ajoute miel et sauce soja, laisse napper 2 min.
+Escalope et haricots verts;20;poulet/dinde=2 escalopes,haricots verts=300 g de haricots verts,ail=1 gousse d'ail;Fais cuire les haricots à l'eau.|Cuis les escalopes à la poêle, sans rose au centre.|Fais sauter les haricots avec l'ail.
+Chili con carne;35;steak haché=250 g de viande hachée,haricots rouges=1 boîte de haricots rouges,sauce tomate=300 g de sauce tomate,oignon=1 oignon;Fais revenir l'oignon et la viande jusqu'à cuisson complète.|Ajoute sauce tomate, haricots égouttés et épices.|Mijote 20 min. Bon avec du riz.
+Hachis parmentier;50;steak haché=300 g de viande hachée,pomme de terre=5 pommes de terre,oignon=1 oignon,lait=10 cl de lait,fromage=50 g de fromage râpé;Cuis les pommes de terre et écrase-les avec le lait.|Fais revenir l'oignon et la viande.|Viande au fond, purée et fromage dessus : 20 min au four à 200 °C.
+Burger maison;20;steak haché=2 steaks hachés,pain=du pain,fromage=2 tranches de fromage,tomate/salade=tomate ou salade;Cuis bien les steaks à la poêle.|Pose le fromage dessus en fin de cuisson.|Monte les burgers avec les crudités.
+Courgettes farcies;50;courgette=2 courgettes,steak haché/saucisse=250 g de viande,sauce tomate=200 g de sauce tomate;Coupe les courgettes en deux et creuse-les.|Fais cuire la viande avec la chair et la sauce.|Farcis, puis 30 min au four à 190 °C.
+Boulettes à la tomate;30;steak haché=300 g de viande hachée,oeuf=1 œuf,sauce tomate=300 g de sauce tomate;Mélange viande, œuf, sel, poivre et forme des boulettes.|Fais-les dorer à la poêle.|Ajoute la sauce et mijote 15 min, jusqu'à cuisson complète.
+Wok de bœuf aux légumes;20;boeuf/steak haché=250 g de bœuf,poivron/carotte/brocoli=300 g de légumes,sauce soja=3 c. à soupe de sauce soja;Fais sauter les légumes en lamelles à feu vif.|Ajoute le bœuf et fais-le cuire.|Verse la sauce soja, 1 min, et sers.
+Saucisses aux lentilles;35;saucisse=4 saucisses,lentilles=200 g de lentilles,carotte=2 carottes,oignon=1 oignon;Fais dorer saucisses et oignon.|Ajoute carottes, lentilles et trois fois leur volume d'eau.|Mijote 25 min. Avec des lentilles en boîte, 10 min.
+Saucisses purée;30;saucisse=4 saucisses,pomme de terre=5 pommes de terre,lait=10 cl de lait;Cuis les pommes de terre 20 min à l'eau.|Cuis les saucisses à la poêle, à cœur.|Écrase les pommes de terre avec le lait, sale.
+Côtes de porc à la moutarde;20;porc=2 côtes de porc,moutarde=1 c. à soupe de moutarde,crème=15 cl de crème;Cuis le porc à la poêle, environ 6 min par face.|Retire-le, verse crème et moutarde.|Remets la viande 3 min dans la sauce.
+Tartiflette;50;pomme de terre=5 pommes de terre,lardons=150 g de lardons,reblochon=un demi reblochon,oignon=1 oignon;Cuis les pommes de terre à l'eau, coupe-les.|Fais revenir oignon et lardons.|Mets tout dans un plat, reblochon dessus, 20 min au four à 200 °C.
+Gratin dauphinois;70;pomme de terre=6 pommes de terre,crème=30 cl de crème,lait=20 cl de lait,ail=1 gousse d'ail;Coupe les pommes de terre en fines rondelles.|Range-les dans un plat frotté d'ail, sale, couvre de lait et crème.|1 h au four à 170 °C.
+Pommes de terre au four garnies;60;pomme de terre=2 grosses pommes de terre,fromage frais/crème=100 g de fromage frais ou crème,lardons/jambon/saumon fumé=100 g de garniture;Cuis les pommes de terre entières 50 min au four à 200 °C.|Fais cuire les lardons si tu en mets.|Ouvre les pommes de terre et garnis.
+Camembert rôti;25;camembert=1 camembert,pomme de terre/pain=pommes de terre ou pain;Quadrille le dessus du camembert.|15 min au four à 180 °C, dans un petit plat.|Trempe le pain ou les pommes de terre cuites.
+Quiche lorraine;50;pâte feuilletée=1 pâte feuilletée ou brisée,oeuf=3 œufs,crème=20 cl de crème,lardons=200 g de lardons;Fais dorer les lardons.|Étale la pâte, mets les lardons, verse œufs et crème battus.|35 min au four à 180 °C.
+Quiche aux poireaux;60;pâte feuilletée=1 pâte feuilletée ou brisée,poireau=2 poireaux,oeuf=3 œufs,crème=20 cl de crème;Fais fondre les poireaux émincés 15 min.|Mets-les sur la pâte, verse œufs et crème battus.|35 min au four à 180 °C.
+Tarte tomate moutarde;45;pâte feuilletée=1 pâte feuilletée ou brisée,tomate=4 tomates,moutarde=2 c. à soupe de moutarde,fromage=80 g de fromage râpé;Étale la moutarde sur la pâte.|Ajoute le fromage et les tomates en rondelles.|35 min au four à 200 °C.
+Pizza maison;25;pâte à pizza=1 pâte à pizza,sauce tomate=100 g de sauce tomate,mozzarella/fromage=125 g de mozzarella ou fromage;Étale la sauce sur la pâte.|Ajoute le fromage et ce que tu veux finir.|12 à 15 min au four à 220 °C.
+Riz cantonais;25;riz=150 g de riz,oeuf=2 œufs,jambon=2 tranches de jambon,petits pois=100 g de petits pois;Fais cuire le riz et les petits pois.|Fais des œufs brouillés bien cuits.|Fais sauter le tout avec le jambon.
+Riz sauté aux crevettes;25;riz=150 g de riz,crevettes=200 g de crevettes,oeuf=1 œuf,sauce soja=2 c. à soupe de sauce soja;Fais cuire le riz.|Fais sauter les crevettes jusqu'à ce qu'elles soient roses et opaques.|Ajoute l'œuf battu, le riz et la sauce soja.
+Risotto aux champignons;35;riz=160 g de riz,champignon=250 g de champignons,bouillon=60 cl de bouillon,fromage/parmesan=50 g de parmesan;Fais dorer les champignons, ajoute le riz 2 min.|Ajoute le bouillon louche par louche en remuant, environ 18 min.|Termine avec le fromage.
+Saumon au four et brocoli;25;saumon=2 pavés de saumon,brocoli=1 brocoli,citron=1 citron;Mets le saumon au four 15 min à 190 °C.|Cuis le brocoli 8 min à l'eau ou à la vapeur.|Sers avec le citron.
+Poisson à la crème citronnée;25;poisson=2 filets de poisson,crème=15 cl de crème,citron=1 citron;Mets le poisson dans un plat, sale et poivre.|Verse la crème et le jus d'un demi-citron.|15 à 20 min au four à 180 °C, jusqu'à ce que la chair s'effeuille.
+Gnocchi à la tomate gratinés;20;gnocchi=400 g de gnocchi,sauce tomate=250 g de sauce tomate,mozzarella/fromage=125 g de mozzarella ou fromage;Fais dorer les gnocchi à la poêle.|Ajoute la sauce tomate.|Couvre de fromage, 8 min au four à 210 °C.
+Gratin de chou-fleur;45;chou-fleur=1 chou-fleur,crème=20 cl de crème,fromage=80 g de fromage râpé;Cuis le chou-fleur 12 min à l'eau.|Mets-le dans un plat avec la crème.|Couvre de fromage, 20 min au four à 200 °C.
+Endives au jambon;50;endive=4 endives,jambon=4 tranches de jambon,crème=25 cl de crème,fromage=80 g de fromage râpé;Cuis les endives 20 min à l'eau et égoutte-les bien.|Roule-les dans le jambon.|Nappe de crème et fromage, 20 min au four à 200 °C.
+Ratatouille;50;courgette=1 courgette,aubergine=1 aubergine,tomate/sauce tomate=3 tomates,poivron=1 poivron,oignon=1 oignon;Coupe tout en dés.|Fais revenir oignon et poivron, puis le reste.|Mijote 35 min à couvert.
+Curry de pois chiches;25;pois chiches=1 boîte de pois chiches,lait de coco/crème=20 cl de lait de coco ou crème,sauce tomate/tomate=200 g de sauce tomate,curry=1 c. à soupe de curry;Fais chauffer le curry 1 min dans un peu d'huile.|Ajoute sauce tomate, lait de coco et pois chiches.|Mijote 15 min.
+Couscous de légumes;35;semoule=150 g de semoule,courgette=1 courgette,carotte=2 carottes,pois chiches=1 boîte de pois chiches,bouillon=50 cl de bouillon;Cuis les légumes 20 min dans le bouillon.|Ajoute les pois chiches 5 min.|Gonfle la semoule à l'eau chaude et sers.
+Soupe de légumes;35;carotte=3 carottes,pomme de terre=2 pommes de terre,poireau/oignon/courgette=1 poireau ou courgette;Coupe tout en morceaux.|Couvre d'eau et cuis 25 min.|Mixe, sale, poivre.
+Velouté de courge;35;courge/patate douce=600 g de courge,oignon=1 oignon,crème/lait de coco=10 cl de crème;Fais revenir l'oignon, ajoute la courge en dés.|Couvre d'eau et cuis 25 min.|Mixe avec la crème.
+Shakshuka;25;oeuf=4 œufs,sauce tomate/tomate=400 g de sauce tomate,poivron=1 poivron,oignon=1 oignon;Fais revenir oignon et poivron.|Ajoute la sauce et mijote 10 min.|Casse les œufs dedans, couvre et laisse cuire.
+Salade grecque;10;tomate/tomates cerises=2 tomates,concombre=1 demi-concombre,feta=100 g de feta,huile=2 c. à soupe d'huile;Lave et coupe les légumes.|Ajoute la feta en dés.|Arrose d'huile, poivre.
+Salade de riz au thon;20;riz=150 g de riz,thon=1 boîte de thon,maïs=1 petite boîte de maïs,tomate/tomates cerises=2 tomates;Fais cuire le riz et refroidis-le vite sous l'eau froide.|Ajoute thon, maïs et tomates.|Assaisonne et mange-la dans la journée.
+Salade de chèvre chaud;15;salade=1 salade,chèvre=100 g de bûche de chèvre,pain/pain de mie=4 tranches de pain,miel=1 c. à soupe de miel;Pose le chèvre et le miel sur le pain.|8 min au four à 200 °C.|Sers sur la salade lavée et assaisonnée.
+Tomates mozzarella;5;tomate/tomates cerises=3 tomates,mozzarella=1 mozzarella,huile=1 c. à soupe d'huile;Coupe tout en tranches.|Alterne dans l'assiette.|Huile, sel, poivre.
+Wraps jambon crudités;10;tortillas=2 tortillas,jambon/poulet/thon=2 tranches de jambon ou reste cuit,fromage frais=50 g de fromage frais,salade/concombre/tomate=des crudités;Tartine les tortillas de fromage frais.|Ajoute jambon et crudités. Si tu mets du poulet, il doit être déjà cuit.|Roule serré et coupe en deux.
+Quesadillas;15;tortillas=4 tortillas,fromage=100 g de fromage,jambon/poulet/poivron/haricots rouges=la garniture de ton choix;Garnis deux tortillas de fromage et de garniture déjà cuite.|Couvre avec les autres.|3 min par face à la poêle.
+Tartines avocat et œuf;12;avocat=1 avocat,pain/pain de mie=4 tranches de pain,oeuf=2 œufs;Fais griller le pain.|Écrase l'avocat dessus, sale, poivre.|Ajoute un œuf au plat ou dur.
+Tartines au saumon fumé;5;saumon fumé=100 g de saumon fumé,pain/pain de mie=4 tranches de pain,fromage frais=80 g de fromage frais;Fais griller le pain.|Tartine de fromage frais.|Pose le saumon fumé.
+Crêpes;30;farine=250 g de farine,oeuf=4 œufs,lait=50 cl de lait;Mélange farine et œufs.|Verse le lait petit à petit en fouettant.|Cuis à la poêle bien chaude, 1 min par face.
+Pain perdu;15;pain/pain de mie=4 tranches de pain un peu sec,oeuf=2 œufs,lait=20 cl de lait,sucre=2 c. à soupe de sucre;Bats œufs, lait et sucre.|Trempe le pain.|Fais bien dorer à la poêle des deux côtés.
+Gâteau au yaourt;45;yaourt=1 yaourt nature,oeuf=2 œufs,farine=3 pots de farine,sucre=1,5 pot de sucre,huile=un demi-pot d'huile,levure=1 sachet de levure;Mélange dans l'ordre yaourt, sucre, œufs, farine, levure et huile.|Verse dans un moule beurré.|35 min au four à 180 °C.
+Pancakes à la banane;15;banane=2 bananes mûres,oeuf=2 œufs,farine/flocons d'avoine=60 g de farine;Écrase les bananes.|Mélange avec les œufs et la farine.|Cuis des petits tas à la poêle, 2 min par face.
+Pommes au four;35;pomme=4 pommes,miel/sucre=2 c. à soupe de miel ou sucre;Évide les pommes.|Mets le miel ou le sucre au centre.|30 min au four à 180 °C.
+Compote maison;25;pomme/poire=6 pommes ou poires,sucre=1 c. à soupe de sucre;Épluche et coupe les fruits.|Cuis 20 min à feu doux avec un fond d'eau.|Écrase ou mixe.`;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s).toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const motif=s=>new RegExp('\\b'+norm(s).split(' ').map(m=>m+'[sx]?').join(' ')+'\\b');
+const NOMS=DICO.split(';').flatMap(l=>{const [k,v]=l.split('=');return [k,...(v?v.split(','):[])].map(n=>({k,n:norm(n),r:motif(n)}))}).sort((a,b)=>b.n.length-a.n.length);
+const CLES=[...new Set(NOMS.map(x=>x.k))];
+const RIEN=IGNORE.map(motif);
+// Ingrédient hors dictionnaire, sans sa quantité : « 200 g de tofu » donne « tofu »
+const nu=q=>{const n=norm(q).replace(MESURE,' ').replace(/\s+/g,' ').trim();return n.replace(/^(?:(?:\d+(?:g|kg|ml|cl|dl|l)?|g|kg|ml|cl|dl|l|un|une|demi|quelques|de|d|du|des|le|la|les|tranches?|boites?|pincees?|sachets?|pots?|gousses?|poignees?|verres?|briques?|paquets?) )+/,'')||n};
+// « pâté » n'est pas « pâte » : à vérifier avant que norm() retire les accents
+const PATE=/(^|[^a-zà-ÿ])p[aâ]tés?(?![a-zà-ÿ])/;
+// Mesures de recette : « c. à soupe » n'est pas une soupe
+const MESURE=/\b(?:c|cs|cc|cuil|cuill|cuilleres?) a (?:soupe|cafe)\b/g;
+function cles(nom){if(PATE.test(String(nom).normalize('NFC').toLowerCase()))return[];
+  let s=norm(nom).replace(MESURE,' ').replace(/\bjus (?:de |d )(?=citron)/g,''),out=[];if(RIEN.some(r=>r.test(s.replace('pate a pizza',''))))return out;for(const x of NOMS)if(x.r.test(s)){out.push(x.k);s=s.replace(x.r,' ')}return out}
+const recettes=RECETTES.split('\n').map((l,i)=>{const [nom,min,ing,et]=l.split(';');
+  // une virgule décimale (« 1,5 pot ») ne sépare pas deux ingrédients
+  return{id:'r'+i,nom,min:+min,ing:ing.split(/,(?!\d)/).map(x=>{const [k,q]=x.split('=');return{k:k.split('/'),q}}),et:et.split('|')}});
+
+const VIDE={items:[],perso:[],bases:['huile','vinaigre','moutarde','farine','sucre'],avant:2,heure:'18:00'};
+function propre(d){ // données relues ou importées
+  const o={...VIDE,...d};const date=x=>/^\d{4}-\d\d-\d\d$/.test(x)?x:'';
+  o.items=(Array.isArray(o.items)?o.items:[]).filter(i=>i&&i.nom).map(i=>({id:String(i.id||uid()),nom:String(i.nom),qte:String(i.qte||''),date:date(i.date),type:i.type==='ddm'?'ddm':'dlc',lieu:LIEUX[i.lieu]?i.lieu:'frigo',rappel:String(i.rappel||'')}));
+  o.perso=(Array.isArray(o.perso)?o.perso:[]).filter(r=>r&&r.nom).map(r=>({id:String(r.id||uid()),nom:String(r.nom),ing:[].concat(r.ing||[]).map(String),et:[].concat(r.et||[]).map(String)}));
+  o.bases=Array.isArray(o.bases)?o.bases.filter(b=>BASES.includes(b)):VIDE.bases;
+  o.avant=[1,2,3,5].includes(+o.avant)?+o.avant:2;o.heure=/^\d\d:\d\d$/.test(o.heure)?o.heure:'18:00';return o}
+const LIEUX={frigo:'Frigo',congelo:'Congélo',placard:'Placard'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let db;try{db=propre(JSON.parse(localStorage.getItem('monfrigo')||'{}'))}catch{db=propre({})}
+let tab='stock',lieu='',filtre='tout',edit=null,panne=false;
+function save(){try{localStorage.setItem('monfrigo',JSON.stringify(db))}catch{panne=true}render()}
+
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const jour=s=>{const [a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j)};
+const dans=n=>{const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
+const reste=i=>i.date?Math.round((jour(i.date)-jour(dans(0)))/864e5):null;
+const joli=s=>jour(s).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',...(Math.abs(jour(s)-Date.now())>15e9&&{year:'numeric'})});
+const jete=i=>i.type==='dlc'&&i.date&&reste(i)<0; // DLC dépassée : jamais proposée en cuisine
+const tri=l=>[...l].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||a.nom.localeCompare(b.nom,'fr'));
+function pastille(i){const n=reste(i);if(n===null)return['','–'];if(n<0)return[i.type==='dlc'?'red':'amb',n+' j'];if(n===0)return['red','Auj.'];return[n<=1?'red':n<=3?'amb':'ok',n+' j']}
+const legende=i=>[i.qte,i.date?(i.type==='dlc'?'jusqu’au ':'de préf. avant ')+joli(i.date):'sans date',i.lieu!=='frigo'?LIEUX[i.lieu]:''].filter(Boolean).map(esc).join(' · ');
+
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#add').hidden=tab==='plus';$('#add').style.display=tab==='plus'?'none':'';
+  $('#add').textContent=tab==='plats'?'Ajouter ma recette':'Ajouter';$('#add').dataset.do=tab==='plats'?'addrec':'add';
+  $('#app').innerHTML=(panne?'<div class="box">Impossible d’enregistrer ici. Ouvre l’appli depuis l’écran d’accueil de l’iPhone.</div>':'')+({stock:vStock,plats:vPlats,plus:vPlus})[tab]();
+}
+const installe=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+function vStock(){
+  const l=tri(db.items.filter(i=>!lieu||i.lieu===lieu)),G=[['À jeter',[]],['À manger vite',[]],['Cette semaine',[]],['Plus tard',[]],['Date conseillée passée',[]],['Sans date',[]]];
+  for(const i of l){const n=reste(i);G[n===null?5:n<0?(i.type==='dlc'?0:4):n<=3?1:n<=7?2:3][1].push(i)}
+  const v=db.items.filter(i=>{const n=reste(i);return n!==null&&n>=0&&n<=3}).length;
+  let h=`<h1>Mon frigo</h1><p class="soft">${db.items.length?(v?v+(v>1?' produits':' produit')+' à manger d’ici 3 jours':'Rien d’urgent dans les 3 jours'):'Note tes courses, je les range par date.'}</p>`;
+  if(!installe()&&/iPhone|iPad/.test(navigator.userAgent))h+=`<div class="box"><b>Installe l’appli avant de la remplir</b><br>Dans Safari : Partager, puis « Sur l’écran d’accueil ». Ouvre-la ensuite depuis son icône, sinon tes produits ne suivront pas.</div>`;
+  if(!db.items.length)return h+`<div class="box"><p>Ton frigo est vide pour l’instant.</p><button class="btn" data-do="add" style="margin:0">Ajouter un premier produit</button></div>`;
+  h+='<div class="chips">'+[['','Tout'],...Object.entries(LIEUX)].map(([k,n])=>`<button class="chip" data-lieu="${k}" aria-pressed="${lieu===k}">${n}</button>`).join('')+'</div>';
+  const nr=aRappeler().length;if(nr)h+=`<button class="btn alt" data-do="ics">Mettre ${nr>1?nr+' rappels':'1 rappel'} dans mon calendrier</button>`;
+  for(const [t,a] of G)if(a.length)h+=`<h2>${t}<span>${a.length}</span></h2><div class="group">`+a.map(i=>{const [c,x]=pastille(i);return`<div class="row"><button class="open" data-edit="${esc(i.id)}"><span class="days ${c}">${x}</span><span class="txt"><b>${esc(i.nom)}</b><small>${legende(i)}</small></span></button><button class="fini" data-fini="${esc(i.id)}" aria-label="${esc(i.nom)} : terminé">Fini</button></div>`}).join('')+'</div>';
+  if(!l.length)h+='<p class="soft">Rien à cet endroit.</p>';
+  return h}
+
+function toutes(){return[...db.perso.map(r=>({id:r.id,nom:r.nom,perso:true,ing:r.ing.map(q=>{const c=cles(q);return{k:c.length?[c[0]]:[nu(q)],q}}),et:r.et})),...recettes]}
+function analyse(){
+  const st=tri(db.items.filter(i=>!jete(i))).map(i=>({i,c:cles(i.nom),n:norm(i.nom)}));
+  return toutes().map(r=>{let pts=0,nb=0,utile=new Set;
+    const ing=r.ing.map(g=>{const s=st.find(s=>g.k.some(k=>s.c.includes(k)||(!CLES.includes(k)&&k&&motif(k.replace(/[sx]\b/g,'')).test(s.n))));
+      if(s){if(!utile.has(s.i.id)){const n=reste(s.i);if(n!==null&&n>=0&&n<=7)pts+=8-n}utile.add(s.i.id);nb++;return{...g,item:s.i}}
+      return{...g,base:g.k.some(k=>db.bases.includes(k))}});
+    return{...r,ing,nb,pts,manque:ing.filter(g=>!g.item&&!g.base).length}})
+  .sort((a,b)=>a.manque-b.manque||b.pts-a.pts||b.nb-a.nb||(a.min||0)-(b.min||0))}
+const nomCourt=g=>g.k.join(' ou ');
+function vPlats(){
+  const a=analyse(),pr=a.filter(r=>r.nb&&!r.manque),pq=a.filter(r=>r.nb&&r.manque&&r.manque<=2);
+  const urg=tri(db.items.filter(i=>!jete(i)&&cles(i.nom).length)).slice(0,3).map(i=>cles(i.nom)[0]);
+  const carte=r=>{const u=r.ing.filter(g=>g.item&&reste(g.item)!==null&&reste(g.item)>=0&&reste(g.item)<=3).map(g=>g.item.nom);
+    return`<div class="row"><button class="open" data-rec="${esc(r.id)}" style="padding-right:12px"><span class="txt"><b>${esc(r.nom)}</b><small>${r.min?r.min+' min':'Ma recette'}${u.length?' · utilise vite : '+esc([...new Set(u)].join(', ')):''}</small><span class="tag ${r.manque?'miss':''}" style="display:block">${r.manque?'Il manque : '+esc(r.ing.filter(g=>!g.item&&!g.base).map(nomCourt).join(', ')):'Tu as tout'}</span></span></button></div>`};
+  const bloc=(t,l)=>l.length?`<h2>${t}<span>${l.length}</span></h2><div class="group">${l.map(carte).join('')}</div>`:'';
+  let h=`<h1>Plats</h1><p class="soft">En premier, ceux qui finissent les produits les plus pressés. Quantités pour 2.</p><div class="chips">${[['tout','Avec mon frigo'],['toutes','Toutes'],['perso','Mes recettes']].map(([k,n])=>`<button class="chip" data-filtre="${k}" aria-pressed="${filtre===k}">${n}</button>`).join('')}</div>`;
+  if(filtre==='toutes')return h+bloc('Toutes les recettes',a);
+  if(filtre==='perso')return h+(bloc('Mes recettes',a.filter(r=>r.perso))||'<div class="box">Tu n’as pas encore de recette à toi. Ajoute-en une et elle sera proposée comme les autres.</div>');
+  h+=bloc('Tu peux les faire',pr)+bloc('Il manque 1 ou 2 choses',pq);
+  if(!pr.length&&!pq.length)h+=`<div class="box">${db.items.length?'Aucun plat ne colle avec ce que tu as. Regarde « Toutes » ou cherche en ligne.':'Ajoute d’abord ce que tu as dans le frigo.'}</div>`;
+  if(urg.length)h+=`<a class="btn alt" style="margin-top:20px" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('recette '+[...new Set(urg)].join(' '))}">Chercher en ligne : ${esc([...new Set(urg)].join(', '))}</a>`;
+  return h}
+
+function vPlus(){return`<h1>Réglages</h1>
+<div class="box" style="margin-top:16px"><h2>Rappels</h2><p class="soft small">L’iPhone te prévient grâce à son Calendrier, même si l’appli est fermée. Après des courses, touche le bouton une fois.</p>
+<label>Me prévenir<select data-set="avant">${[1,2,3,5].map(n=>`<option value="${n}" ${db.avant===n?'selected':''}>${n} jour${n>1?'s':''} avant</option>`).join('')}</select></label>
+<label>À quelle heure<input type="time" data-set="heure" value="${db.heure}"></label>
+<button class="btn" data-do="ics" ${aRappeler().length?'':'disabled'}>${aRappeler().length?'Créer '+(aRappeler().length>1?aRappeler().length+' rappels':'1 rappel'):'Aucun nouveau rappel à créer'}</button>
+<button class="btn alt" data-do="reics" style="margin:0">Tout recréer</button></div>
+<div class="box"><h2>Toujours à la maison</h2><p class="soft small">Ce que tu as en permanence. Les plats ne les compteront pas comme manquants.</p><div class="chips" style="margin:0">${BASES.map(b=>`<button class="chip" data-base="${esc(b)}" aria-pressed="${db.bases.includes(b)}">${b}</button>`).join('')}</div></div>
+<div class="box"><h2>Sauvegarde</h2><p class="soft small">Tes données sont seulement sur ce téléphone. Garde une copie avant de changer d’iPhone ou de supprimer l’appli.</p><button class="btn" data-do="export">Sauvegarder mes données</button><button class="btn alt" data-do="import" style="margin:0">Restaurer une sauvegarde</button></div>
+<div class="box"><h2>Les deux sortes de dates</h2><p class="small"><b>« À consommer jusqu’au »</b> (viande, poisson, plats frais) : une fois la date passée, on ne mange plus.</p><p class="small" style="margin:0"><b>« À consommer de préférence avant »</b> (pâtes, conserves, biscuits) : encore mangeable après si l’emballage est intact, le goût peut juste baisser.</p></div>`}
+
+const dlg=$('#dlg'),T=$('#toast');
+function sheet(h){document.body.append(T);dlg.innerHTML='<div class="sheet">'+h+'</div>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const tete=t=>`<div class="top"><h2>${t}</h2><button type="button" class="close" data-do="close">Fermer</button></div>`;
+const choix=(n,o,v)=>`<div class="chips">${Object.entries(o).map(([k,t])=>`<button type="button" class="chip" data-pick="${n}" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
+let pick={};
+function form(i){edit=i?.id||null;i=i||{nom:'',qte:'',date:'',type:'dlc',lieu:pick.lieu||'frigo'};pick={type:i.type,lieu:i.lieu};
+  sheet(tete(edit?'Modifier':'Ajouter un produit')+`<form id="f"><label>Produit<input name="nom" required maxlength="80" list="sug" autocomplete="off" autocapitalize="sentences" placeholder="Ex. : blanc de poulet" value="${esc(i.nom)}"></label><datalist id="sug">${CLES.map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
+<label>Date sur l’emballage<input type="date" name="date" value="${esc(i.date)}"></label><div class="chips" style="margin-top:-4px">${[2,3,5,7,14].map(n=>`<button type="button" class="chip" data-plus="${n}">+${n} j</button>`).join('')}</div>
+<div class="lab">Il est écrit<div>${choix('type',{dlc:'À consommer jusqu’au',ddm:'De préférence avant'},i.type)}</div></div>
+<div class="lab">Rangé dans<div>${choix('lieu',LIEUX,i.lieu)}</div></div><p class="soft small" id="gel" ${i.lieu==='congelo'?'':'hidden'}>Si tu congèles un produit frais avant sa date, mets plutôt la date jusqu’à laquelle tu veux le garder.</p>
+<label>Quantité (si tu veux)<input name="qte" maxlength="40" autocomplete="off" placeholder="Ex. : 500 g" value="${esc(i.qte)}"></label>
+<button class="btn" value="ok">${edit?'Enregistrer':'Ajouter'}</button>${edit?'<button type="button" class="btn danger" data-do="suppr">Supprimer</button>':'<button class="btn alt" value="encore">Ajouter et noter le suivant</button>'}</form>`);
+  if(!edit)$('#f').nom.focus()}
+function formRec(r){edit=r?.id||null;sheet(tete(edit?'Modifier ma recette':'Ajouter ma recette')+`<form id="fr"><label>Nom du plat<input name="nom" required maxlength="80" value="${esc(r?.nom)}"></label><label>Ingrédients, un par ligne<textarea name="ing" rows="5" required placeholder="200 g de pâtes&#10;2 œufs">${esc(r?.ing.join('\n'))}</textarea></label><label>Étapes, une par ligne<textarea name="et" rows="5">${esc(r?.et.join('\n'))}</textarea></label><button class="btn">Enregistrer</button>${edit?'<button type="button" class="btn danger" data-do="supprrec">Supprimer</button>':''}</form>`)}
+function voir(id){const r=analyse().find(r=>r.id===id);if(!r)return;
+  sheet(tete(esc(r.nom))+`<p class="soft">${r.min?r.min+' min · pour 2':'Ma recette'}</p><div class="group">`+r.ing.map(g=>`<div class="row"><div class="open"><span class="txt"><b>${esc(g.q)}</b>${g.item?`<small>${esc(g.item.nom)}${g.item.date?' · '+joli(g.item.date):''}</small>`:g.base?'<small>Toujours à la maison</small>':'<span class="tag miss">Il manque</span>'}</span></div>${g.item?`<button class="fini" data-fini="${esc(g.item.id)}" data-voir="${esc(r.id)}" aria-label="${esc(g.item.nom)} : terminé">Fini</button>`:''}</div>`).join('')+`</div>${r.et.length?'<h2>Préparation</h2><ol>'+r.et.map(e=>`<li>${esc(e)}</li>`).join('')+'</ol>':''}${r.perso?`<button class="btn alt" data-modrec="${esc(r.id)}">Modifier</button>`:''}`)}
+
+let tt;function toast(m,undo){const t=T;t.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button>Annuler</button>':'');t.hidden=false;(dlg.open?dlg:document.body).append(t);
+  if(undo)t.querySelector('button').onclick=e=>{e.stopPropagation();undo();t.hidden=true};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,5000)}
+dlg.addEventListener('close',()=>{document.body.append(T)});
+function retire(id,mot,apres){const i=db.items.find(x=>x.id===id);if(!i)return;db.items=db.items.filter(x=>x!==i);save();return()=>toast(i.nom+' : '+mot,()=>{db.items.push(i);save();apres?.()})}
+
+// Rappels : fichier calendrier (.ics) lu par l'app Calendrier de l'iPhone
+function quand(i){const [h,m]=db.heure.split(':').map(Number),fin=jour(i.date);fin.setHours(23,59);
+  for(let n=db.avant;n>=0;n--){const d=jour(i.date);d.setDate(d.getDate()-n);d.setHours(h,m);if(d>new Date()&&d<=fin)return d}return null}
+const signe=i=>i.date+'|'+i.nom;
+function aRappeler(tous){return db.items.filter(i=>i.date&&(tous||i.rappel!==signe(i))&&quand(i))}
+function ics(l){const f=d=>iso(d).replace(/-/g,'')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00',x=s=>s.replace(/([\\;,])/g,'\\$1').replace(/\s+/g,' ');
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mon Frigo//FR','CALSCALE:GREGORIAN',...l.flatMap(i=>{const d=quand(i);return['BEGIN:VEVENT','UID:'+i.id+'-'+i.date+'@monfrigo','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+f(d),'DURATION:PT15M','SUMMARY:'+x('À manger : '+i.nom),'DESCRIPTION:'+x((i.type==='dlc'?'À consommer jusqu’au ':'De préférence avant ')+joli(i.date)),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x('À manger : '+i.nom),'TRIGGER:PT0M','END:VALARM','END:VEVENT']}),'END:VCALENDAR',''].join('\r\n')}
+async function donner(nom,type,txt){const file=new File([txt],nom,{type});
+  if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true}
+let attente=[]; // rappels partagés, comptés seulement une fois confirmés
+async function rappels(tous){const l=aRappeler(tous);if(!l.length)return toast('Aucun rappel à créer');
+  if(await donner('rappels-frigo.ics','text/calendar',ics(l))){attente=l.map(i=>[i.id,signe(i)]);
+    sheet(tete('Rappels ajoutés ?')+'<p>Ouvre le fichier et touche « Tout ajouter ». Reviens ensuite ici pour me dire si c’est fait.</p><button class="btn" data-do="icsok">Oui, ils sont dans mon calendrier</button><button class="btn alt" data-do="close" style="margin:0">Pas encore</button>')}}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target===dlg)dlg.close();return}const d=b.dataset;
+  if(d.tab){tab=d.tab;render();scrollTo(0,0)}
+  else if('lieu' in d){lieu=d.lieu;render()}
+  else if(d.filtre){filtre=d.filtre;render()}
+  else if(d.edit)form(db.items.find(i=>i.id===d.edit));
+  else if(d.fini){const t=retire(d.fini,'terminé',d.voir&&(()=>dlg.open&&voir(d.voir)));if(d.voir)voir(d.voir);t?.()}
+  else if(d.rec)voir(d.rec);
+  else if(d.modrec)formRec(db.perso.find(r=>r.id===d.modrec));
+  else if(d.plus)$('#f').date.value=dans(+d.plus);
+  else if(d.pick){pick[d.pick]=d.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#gel').hidden=pick.lieu!=='congelo'}
+  else if(d.base){db.bases=db.bases.includes(d.base)?db.bases.filter(x=>x!==d.base):[...db.bases,d.base];save()}
+  else switch(d.do){
+    case'add':pick={};form();break;case'addrec':formRec();break;case'close':dlg.close();break;
+    case'suppr':{const t=retire(edit,'supprimé');dlg.close();document.body.append(T);t?.();break}
+    case'supprrec':{const r=db.perso.find(x=>x.id===edit);db.perso=db.perso.filter(x=>x!==r);dlg.close();save();toast('Recette supprimée',()=>{db.perso.push(r);save()});break}
+    case'ics':rappels();break;case'reics':rappels(true);break;
+    case'icsok':for(const [id,s] of attente){const i=db.items.find(x=>x.id===id);if(i)i.rappel=s}attente=[];dlg.close();save();toast('Rappels notés');break;
+    case'export':if(await donner('sauvegarde-frigo-'+dans(0)+'.json','application/json',JSON.stringify(db)))toast('Sauvegarde prête');break;
+    case'import':$('#file').click()}});
+document.addEventListener('change',e=>{const s=e.target.dataset.set;if(s&&e.target.value){db[s]=s==='avant'?+e.target.value:e.target.value;save()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim();if(!v('nom'))return;
+  if(f.id==='f'){const o={nom:v('nom'),date:v('date'),qte:v('qte'),...pick};
+    if(edit)Object.assign(db.items.find(i=>i.id===edit),o);else db.items.push({id:uid(),rappel:'',...o});save();
+    if(e.submitter?.value==='encore'){form();toast(o.nom+' ajouté')}else{dlg.close();if(!edit)navigator.storage?.persist?.()}}
+  else{const L=n=>v(n).split('\n').map(x=>x.trim()).filter(Boolean),o={nom:v('nom'),ing:L('ing'),et:L('et')};
+    if(edit)Object.assign(db.perso.find(r=>r.id===edit),o);else db.perso.push({id:uid(),...o});dlg.close();save()}});
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const x=JSON.parse(await f.text());if(!Array.isArray(x.items))throw 0;const old=db;db=propre(x);save();toast(db.items.length+' produits restaurés',()=>{db=old;save()})}catch{toast('Ce fichier n’est pas une sauvegarde de Mon Frigo')}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()}); // recalcule les jours restants
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
